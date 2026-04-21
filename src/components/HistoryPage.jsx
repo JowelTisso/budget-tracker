@@ -1,4 +1,4 @@
-import { POT_ICONS } from '../icons.jsx';
+import { getPotIcon } from '../icons.jsx';
 import { fmt } from '../utils.js';
 import Hero from './Hero.jsx';
 
@@ -33,7 +33,7 @@ export default function HistoryPage({ state, txns, pots, salary, setSelectedPot,
               </div>
               {items.map(t => {
                 const pot = potById[t.pot];
-                const I = POT_ICONS[t.pot];
+                const I = getPotIcon(t.pot);
                 return (
                   <div
                     className="feed-row" key={t.id}

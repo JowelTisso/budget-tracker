@@ -91,11 +91,52 @@ export async function addTransaction(userId, { pot, amt, desc }) {
   return rowToTxn(data);
 }
 
-export function computeState(txns) {
+export function computeState(txns, allPots = POTS) {
   const s = {};
-  POTS.forEach(p => (s[p.id] = 0));
+  allPots.forEach(p => (s[p.id] = 0));
   txns.forEach(t => { s[t.pot] = (s[t.pot] || 0) + t.amt; });
   return s;
+}
+
+export async function fetchCustomPots() {
+  const { data } = await supabase.from('custom_pots').select('*').order('created_at');
+  if (!data) return [];
+  return data.map(row => ({
+    id: row.id,
+    name: row.name,
+    desc: row.description,
+    limit: row.pot_limit,
+    color: row.color,
+    isCustom: true,
+  }));
+}
+
+export async function addCustomPot(userId, pot) {
+  const { data, error } = await supabase.from('custom_pots').insert({
+    id: pot.id,
+    user_id: userId,
+    name: pot.name,
+    description: pot.desc,
+    pot_limit: pot.limit,
+    color: pot.color,
+  }).select().single();
+  if (error) throw error;
+  return { id: data.id, name: data.name, desc: data.description, limit: data.pot_limit, color: data.color, isCustom: true };
+}
+
+export async function removeCustomPot(potId) {
+  await supabase.from('custom_pots').delete().eq('id', potId);
+}
+
+export async function fetchHiddenPots() {
+  const { data } = await supabase.from('hidden_pots').select('pot_id');
+  const set = new Set();
+  if (data) data.forEach(row => set.add(row.pot_id));
+  return set;
+}
+
+export async function hidePot(userId, potId) {
+  await supabase.from('hidden_pots').upsert({ user_id: userId, pot_id: potId });
 }
 
 export function mergePotOverrides(basePots, overridesMap) {

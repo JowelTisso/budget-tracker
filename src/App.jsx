@@ -6,12 +6,14 @@ import { useAuth } from './context/AuthContext.jsx';
 import {
   fetchTransactions, fetchPotOverrides, fetchSettings,
   addTransaction, saveSettings, computeState, mergePotOverrides,
+  fetchCustomPots, addCustomPot, removeCustomPot, fetchHiddenPots, hidePot,
 } from './lib/db.js';
 import Sidebar from './components/Sidebar.jsx';
 import Hero from './components/Hero.jsx';
 import PotCard from './components/PotCard.jsx';
 import Panel from './components/Panel.jsx';
 import AddModal from './components/AddModal.jsx';
+import ManagePotModal from './components/ManagePotModal.jsx';
 import Toasts from './components/Toasts.jsx';
 import HistoryPage from './components/HistoryPage.jsx';
 import SettingsPage from './components/SettingsPage.jsx';
@@ -30,17 +32,20 @@ export default function App() {
   const [settings, setSettings] = useState(SETTINGS_DEFAULT);
   const [modal, setModal] = useState(false);
   const [modalDefault, setModalDefault] = useState(null);
+  const [potModal, setPotModal] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [dbLoading, setDbLoading] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     setDbLoading(true);
-    Promise.all([fetchTransactions(), fetchPotOverrides(), fetchSettings()])
-      .then(([txnRows, overridesMap, settingsRow]) => {
+    Promise.all([fetchTransactions(), fetchPotOverrides(), fetchSettings(), fetchCustomPots(), fetchHiddenPots()])
+      .then(([txnRows, overridesMap, settingsRow, customPotsData, hiddenIds]) => {
+        const basePots = POTS.filter(p => !hiddenIds.has(p.id));
+        const allPots = [...mergePotOverrides(basePots, overridesMap), ...customPotsData];
         setTxns(txnRows);
-        setState(computeState(txnRows));
-        setPots(mergePotOverrides(POTS, overridesMap));
+        setState(computeState(txnRows, allPots));
+        setPots(allPots);
         setSettings({ ...SETTINGS_DEFAULT, ...settingsRow });
       })
       .finally(() => setDbLoading(false));
@@ -98,6 +103,33 @@ export default function App() {
     }
   };
 
+  const addPot = async (pot) => {
+    try {
+      const newPot = await addCustomPot(user.id, pot);
+      setPots(ps => [...ps, newPot]);
+      setState(s => ({ ...s, [newPot.id]: 0 }));
+      pushToast({ type: 'success', title: `${newPot.name} created`, sub: `₹${fmt(newPot.limit)}/mo budget` });
+    } catch {
+      pushToast({ type: 'over', title: "Couldn't create pot", sub: 'Please try again.' });
+    }
+  };
+
+  const removePot = async (potId) => {
+    const p = pots.find(x => x.id === potId);
+    try {
+      if (p.isCustom) {
+        await removeCustomPot(potId);
+      } else {
+        await hidePot(user.id, potId);
+      }
+      setPots(ps => ps.filter(x => x.id !== potId));
+      if (selectedPot === potId) setSelectedPot(null);
+      pushToast({ type: 'success', title: `${p.name} removed`, sub: '' });
+    } catch {
+      pushToast({ type: 'over', title: "Couldn't remove pot", sub: 'Please try again.' });
+    }
+  };
+
   const openModal = (potId = null) => {
     setModalDefault(potId);
     setModal(true);
@@ -139,8 +171,11 @@ export default function App() {
           {tab === 'dashboard' && (
             <>
               <Hero state={state} pots={pots} salary={settings.salary} />
-              <div className="grid-title">
+              <div className="grid-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h2>Pots · {pots.length}</h2>
+                <button className="btn" style={{ fontSize: 12 }} onClick={() => setPotModal(true)}>
+                  <IcPlus size={13} sw={2} /> New pot
+                </button>
               </div>
               <div className="pot-grid">
                 {pots.map(p => (
@@ -177,6 +212,7 @@ export default function App() {
           selectedPot={selectedPot} setSelectedPot={setSelectedPot}
           state={state} txns={txns} pots={pots}
           panelTab={panelTab} setPanelTab={setPanelTab}
+          onRemovePot={removePot}
         />
       </div>
 
@@ -186,6 +222,8 @@ export default function App() {
         onSubmit={addExpense} defaultPot={modalDefault}
         pots={pots}
       />
+
+      <ManagePotModal open={potModal} onClose={() => setPotModal(false)} onSubmit={addPot} />
 
       <Toasts toasts={toasts} />
     </>

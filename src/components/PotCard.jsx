@@ -1,10 +1,10 @@
-import { POT_ICONS } from '../icons.jsx';
+import { getPotIcon } from '../icons.jsx';
 import { fmt, pctOf, statusOf } from '../utils.js';
 
 export default function PotCard({ pot, spent, threshold, active, onClick }) {
   const pct = pctOf(spent, pot.limit);
   const st = statusOf(pct, threshold);
-  const I = POT_ICONS[pot.id];
+  const I = getPotIcon(pot.id);
   const rem = pot.limit - spent;
   const barColor = st === 'over' ? 'var(--danger)' : st === 'warn' ? 'var(--warn)' : pot.color;
 

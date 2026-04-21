@@ -1,4 +1,5 @@
-import { POT_ICONS, IcClose, IcAlert, IcWarning } from '../icons.jsx';
+import { useState } from 'react';
+import { getPotIcon, IcClose, IcAlert, IcWarning, IcTrash } from '../icons.jsx';
 import { fmt, pctOf, statusOf } from '../utils.js';
 
 function groupByDay(txns) {
@@ -9,10 +10,11 @@ function groupByDay(txns) {
 
 const MONTH_SHORT = new Date().toLocaleString('default', { month: 'short' });
 
-function PotDetail({ potId, state, txns, onClose, pots }) {
+function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const pot = potById[potId];
-  const I = POT_ICONS[potId];
+  const I = getPotIcon(potId);
   const spent = state[potId] || 0;
   const pct = pctOf(spent, pot.limit);
   const st = statusOf(pct, 80);
@@ -87,6 +89,26 @@ function PotDetail({ potId, state, txns, onClose, pots }) {
         </div>
       )}
 
+      <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--hair)' }}>
+        {confirmRemove ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 12, color: 'var(--muted)', flex: 1 }}>Remove this pot?</span>
+            <button className="btn" style={{ fontSize: 11 }} onClick={() => setConfirmRemove(false)}>Cancel</button>
+            <button className="btn" style={{ color: 'var(--danger)', fontSize: 11 }} onClick={() => onRemovePot(potId)}>
+              Remove
+            </button>
+          </div>
+        ) : (
+          <button
+            className="btn"
+            style={{ color: 'var(--danger)', fontSize: 11 }}
+            onClick={() => setConfirmRemove(true)}
+          >
+            <IcTrash size={12} sw={2} stroke="var(--danger)" /> Remove pot
+          </button>
+        )}
+      </div>
+
       <div style={{ marginTop: 8 }}>
         {potTxns.length === 0 ? (
           <div style={{ padding: 30, textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>
@@ -142,7 +164,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
             const pct = pctOf(spent, p.limit);
             const rem = p.limit - spent;
             const st = statusOf(pct, 80);
-            const I = POT_ICONS[p.id];
+            const I = getPotIcon(p.id);
             return (
               <div key={p.id} className={`alert-inline ${st}`} style={{ marginBottom: 8 }}>
                 <div style={{ color: p.color }}><I size={14} sw={1.7} /></div>
@@ -169,7 +191,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
               <div className="hdr"><span>{MONTH_SHORT} {day}</span><span className="sum">₹{fmt(sum)}</span></div>
               {items.map(t => {
                 const pot = potById[t.pot];
-                const I = POT_ICONS[t.pot];
+                const I = getPotIcon(t.pot);
                 return (
                   <div className="feed-row" key={t.id} onClick={() => setSelectedPot(t.pot)} style={{ cursor: 'pointer' }}>
                     <div className="ico" style={{ background: pot.color + '20', color: pot.color }}>
@@ -191,7 +213,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
   );
 }
 
-export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, panelTab, setPanelTab }) {
+export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, panelTab, setPanelTab, onRemovePot }) {
   if (selectedPot) {
     return (
       <PotDetail
@@ -200,6 +222,7 @@ export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, 
         txns={txns}
         pots={pots}
         onClose={() => setSelectedPot(null)}
+        onRemovePot={onRemovePot}
       />
     );
   }
