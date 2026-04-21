@@ -34,3 +34,4 @@ export const IcCheck       = (p) => <Icon {...p}><path d="M4 11l5 5L19 6"/></Ico
 export const IcMore        = (p) => <Icon {...p}><circle cx="5" cy="11" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="17" cy="11" r="1"/></Icon>;
 export const IcCalendar    = (p) => <Icon {...p}><rect x="3" y="5" width="16" height="14" rx="2"/><path d="M3 9h16M7 3v4M15 3v4"/></Icon>;
 export const IcChevronDown = (p) => <Icon {...p}><path d="M5 8l6 6 6-6"/></Icon>;
+export const IcMoon        = (p) => <Icon {...p}><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></Icon>;

@@ -1,8 +1,7 @@
-import { POTS, SALARY } from '../data.js';
 import { IcHomeNav, IcHistory, IcSettings } from '../icons.jsx';
 import { fmt, pctOf, statusOf } from '../utils.js';
 
-export default function Sidebar({ tab, setTab, selectedPot, setSelectedPot, state, settings }) {
+export default function Sidebar({ tab, setTab, selectedPot, setSelectedPot, state, settings, pots }) {
   return (
     <aside className="side">
       <div className="brand">
@@ -30,7 +29,7 @@ export default function Sidebar({ tab, setTab, selectedPot, setSelectedPot, stat
       </button>
 
       <div className="side-group-label">Pots</div>
-      {POTS.map(p => {
+      {pots.map(p => {
         const spent = state[p.id] || 0;
         const pct = pctOf(spent, p.limit);
         const st = statusOf(pct, settings.alertThreshold);
@@ -49,7 +48,7 @@ export default function Sidebar({ tab, setTab, selectedPot, setSelectedPot, stat
         <div className="avatar">JM</div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="name">{settings.name}</div>
-          <div className="sub mono">₹{fmt(SALARY)}/mo</div>
+          <div className="sub mono">₹{fmt(settings.salary)}/mo</div>
         </div>
       </div>
     </aside>

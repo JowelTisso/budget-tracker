@@ -1,5 +1,4 @@
-import { SALARY } from '../data.js';
-import { IcHomeNav, IcCalendar, IcWarning, IcAlert, IcCheck, IcClose } from '../icons.jsx';
+import { IcMoon, IcHomeNav, IcCalendar, IcWarning, IcAlert, IcCheck, IcClose } from '../icons.jsx';
 import { fmt } from '../utils.js';
 
 function Toggle({ on, onClick }) {
@@ -34,9 +33,23 @@ function Row({ ico, label, val }) {
   );
 }
 
-export default function SettingsPage({ settings, setSettings, onDemoWarn, onDemoOver, onReset }) {
+export default function SettingsPage({ settings, setSettings, salary, onSignOut }) {
   return (
     <>
+      <div className="grid-title"><h2>Display</h2></div>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--hair)', borderRadius: 14, marginBottom: 20 }}>
+        <Row
+          ico={<IcMoon size={14} stroke="var(--fg-2)" />}
+          label="Dark mode"
+          val={
+            <Toggle
+              on={settings.theme === 'dark'}
+              onClick={() => setSettings({ ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' })}
+            />
+          }
+        />
+      </div>
+
       <div className="grid-title"><h2>Account</h2></div>
       <div style={{ background: 'var(--surface)', border: '1px solid var(--hair)', borderRadius: 14, marginBottom: 20 }}>
         <Row
@@ -47,7 +60,7 @@ export default function SettingsPage({ settings, setSettings, onDemoWarn, onDemo
         <Row
           ico={<IcCalendar size={14} stroke="var(--fg-2)" />}
           label="Monthly salary"
-          val={<span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>₹{fmt(SALARY)}</span>}
+          val={<span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>₹{fmt(salary)}</span>}
         />
       </div>
 
@@ -82,20 +95,10 @@ export default function SettingsPage({ settings, setSettings, onDemoWarn, onDemo
         />
       </div>
 
-      <div className="grid-title"><h2>Preview alert states</h2></div>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
-        <button className="btn" onClick={onDemoWarn}>
-          <IcWarning size={12} stroke="var(--warn)" /> Trigger 80% warning
-        </button>
-        <button className="btn" onClick={onDemoOver}>
-          <IcAlert size={12} stroke="var(--danger)" /> Trigger over-limit
-        </button>
-      </div>
-
-      <div className="grid-title"><h2>Data</h2></div>
+      <div className="grid-title"><h2>Session</h2></div>
       <div style={{ display: 'flex', gap: 10 }}>
-        <button className="btn" onClick={onReset} style={{ color: 'var(--danger)' }}>
-          <IcClose size={12} sw={2} /> Reset demo data
+        <button className="btn" onClick={onSignOut} style={{ color: 'var(--danger)' }}>
+          <IcClose size={12} sw={2} /> Sign out
         </button>
       </div>
     </>

@@ -1,7 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
-import { POTS, potById, SEED_TXNS, SETTINGS_DEFAULT } from './data.js';
+import { useState, useEffect } from 'react';
+import { POTS, SETTINGS_DEFAULT } from './data.js';
 import { IcPlus } from './icons.jsx';
 import { fmt, pctOf, statusOf } from './utils.js';
+import { useAuth } from './context/AuthContext.jsx';
+import {
+  fetchTransactions, fetchPotOverrides, fetchSettings,
+  addTransaction, saveSettings, computeState, mergePotOverrides,
+} from './lib/db.js';
 import Sidebar from './components/Sidebar.jsx';
 import Hero from './components/Hero.jsx';
 import PotCard from './components/PotCard.jsx';
@@ -10,24 +15,46 @@ import AddModal from './components/AddModal.jsx';
 import Toasts from './components/Toasts.jsx';
 import HistoryPage from './components/HistoryPage.jsx';
 import SettingsPage from './components/SettingsPage.jsx';
+import AuthPage from './components/AuthPage.jsx';
+import LoadingScreen from './components/LoadingScreen.jsx';
 
 export default function App() {
-  const seedState = useMemo(() => {
-    const s = {};
-    POTS.forEach(p => (s[p.id] = 0));
-    SEED_TXNS.forEach(t => { s[t.pot] = (s[t.pot] || 0) + t.amt; });
-    return s;
-  }, []);
+  const { session, user, loading: authLoading, signOut } = useAuth();
 
   const [tab, setTab] = useState('dashboard');
   const [selectedPot, setSelectedPot] = useState(null);
   const [panelTab, setPanelTab] = useState('recent');
-  const [state, setState] = useState(seedState);
-  const [txns, setTxns] = useState(SEED_TXNS);
+  const [state, setState] = useState({});
+  const [txns, setTxns] = useState([]);
+  const [pots, setPots] = useState(POTS);
   const [settings, setSettings] = useState(SETTINGS_DEFAULT);
   const [modal, setModal] = useState(false);
   const [modalDefault, setModalDefault] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [dbLoading, setDbLoading] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setDbLoading(true);
+    Promise.all([fetchTransactions(), fetchPotOverrides(), fetchSettings()])
+      .then(([txnRows, overridesMap, settingsRow]) => {
+        setTxns(txnRows);
+        setState(computeState(txnRows));
+        setPots(mergePotOverrides(POTS, overridesMap));
+        setSettings({ ...SETTINGS_DEFAULT, ...settingsRow });
+      })
+      .finally(() => setDbLoading(false));
+  }, [user]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings.theme]);
+
+  useEffect(() => {
+    if (!user) return;
+    const t = setTimeout(() => saveSettings(user.id, settings), 500);
+    return () => clearTimeout(t);
+  }, [settings, user]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -47,49 +74,28 @@ export default function App() {
     setTimeout(() => setToasts(cur => cur.filter(x => x.id !== id)), 3600);
   };
 
-  const addExpense = ({ pot, amt, desc }) => {
-    const p = potById[pot];
+  const addExpense = async ({ pot, amt, desc }) => {
+    const p = pots.find(x => x.id === pot);
     const before = state[pot] || 0;
     const after = before + amt;
     const beforePct = pctOf(before, p.limit);
     const afterPct = pctOf(after, p.limit);
-    const newTxn = {
-      id: 'tx' + Date.now(), pot, amt,
-      desc: desc || p.name,
-      day: 20, time: new Date().toTimeString().slice(0, 5),
-    };
-    setState(s => ({ ...s, [pot]: after }));
-    setTxns(ts => [...ts, newTxn]);
     setModal(false);
-    if (afterPct >= 100) {
-      pushToast({ type: 'over', title: `${p.name} is over limit`, sub: `₹${fmt(after - p.limit)} past your cap.` });
-    } else if (afterPct >= settings.alertThreshold && beforePct < settings.alertThreshold) {
-      pushToast({ type: 'warn', title: `${p.name} hit ${afterPct}%`, sub: `₹${fmt(p.limit - after)} left.` });
-    } else {
-      pushToast({ type: 'success', title: `Added ₹${fmt(amt)} to ${p.name}`, sub: `₹${fmt(p.limit - after)} remaining.` });
+
+    try {
+      const newTxn = await addTransaction(user.id, { pot, amt, desc: desc || p.name });
+      setTxns(ts => [...ts, newTxn]);
+      setState(s => ({ ...s, [pot]: after }));
+      if (afterPct >= 100) {
+        pushToast({ type: 'over', title: `${p.name} is over limit`, sub: `₹${fmt(after - p.limit)} past your cap.` });
+      } else if (afterPct >= settings.alertThreshold && beforePct < settings.alertThreshold) {
+        pushToast({ type: 'warn', title: `${p.name} hit ${afterPct}%`, sub: `₹${fmt(p.limit - after)} left.` });
+      } else {
+        pushToast({ type: 'success', title: `Added ₹${fmt(amt)} to ${p.name}`, sub: `₹${fmt(p.limit - after)} remaining.` });
+      }
+    } catch {
+      pushToast({ type: 'over', title: "Couldn't save expense", sub: 'Please try again.' });
     }
-  };
-
-  const resetDemo = () => {
-    setState(seedState);
-    setTxns(SEED_TXNS);
-    setSelectedPot(null);
-    setTab('dashboard');
-    pushToast({ type: 'success', title: 'Demo data reset' });
-  };
-
-  const demoWarn = () => {
-    const pot = POTS[4];
-    const newSpent = Math.round(pot.limit * 0.82);
-    setState(s => ({ ...s, [pot.id]: newSpent }));
-    pushToast({ type: 'warn', title: `${pot.name} hit 82%`, sub: `₹${fmt(pot.limit - newSpent)} left.` });
-  };
-
-  const demoOver = () => {
-    const pot = POTS[6];
-    const newSpent = pot.limit + 300;
-    setState(s => ({ ...s, [pot.id]: newSpent }));
-    pushToast({ type: 'over', title: `${pot.name} is over limit`, sub: `₹${fmt(300)} past your cap.` });
   };
 
   const openModal = (potId = null) => {
@@ -97,13 +103,17 @@ export default function App() {
     setModal(true);
   };
 
+  if (authLoading) return <LoadingScreen />;
+  if (!session) return <AuthPage />;
+  if (dbLoading) return <LoadingScreen />;
+
   return (
     <>
       <div className="app">
         <Sidebar
           tab={tab} setTab={setTab}
           selectedPot={selectedPot} setSelectedPot={setSelectedPot}
-          state={state} settings={settings}
+          state={state} settings={settings} pots={pots}
         />
 
         <main className="main">
@@ -128,12 +138,12 @@ export default function App() {
 
           {tab === 'dashboard' && (
             <>
-              <Hero state={state} />
+              <Hero state={state} pots={pots} salary={settings.salary} />
               <div className="grid-title">
-                <h2>Pots · {POTS.length}</h2>
+                <h2>Pots · {pots.length}</h2>
               </div>
               <div className="pot-grid">
-                {POTS.map(p => (
+                {pots.map(p => (
                   <PotCard
                     key={p.id}
                     pot={p}
@@ -149,7 +159,8 @@ export default function App() {
 
           {tab === 'history' && (
             <HistoryPage
-              state={state} txns={txns}
+              state={state} txns={txns} pots={pots}
+              salary={settings.salary}
               setSelectedPot={setSelectedPot} setTab={setTab}
             />
           )}
@@ -157,14 +168,14 @@ export default function App() {
           {tab === 'settings' && (
             <SettingsPage
               settings={settings} setSettings={setSettings}
-              onDemoWarn={demoWarn} onDemoOver={demoOver} onReset={resetDemo}
+              salary={settings.salary} onSignOut={signOut}
             />
           )}
         </main>
 
         <Panel
           selectedPot={selectedPot} setSelectedPot={setSelectedPot}
-          state={state} txns={txns}
+          state={state} txns={txns} pots={pots}
           panelTab={panelTab} setPanelTab={setPanelTab}
         />
       </div>
@@ -173,6 +184,7 @@ export default function App() {
         open={modal} onClose={() => setModal(false)}
         state={state} settings={settings}
         onSubmit={addExpense} defaultPot={modalDefault}
+        pots={pots}
       />
 
       <Toasts toasts={toasts} />

@@ -45,9 +45,11 @@ export const SEED_TXNS = [
 
 export const SETTINGS_DEFAULT = {
   currency: '₹',
-  name: 'Jowel Mathew',
-  handle: 'jowel',
+  name: '',
+  handle: '',
+  salary: 90000,
   alertThreshold: 80,
   hardBlock: false,
   notifications: true,
+  theme: 'dark',
 };

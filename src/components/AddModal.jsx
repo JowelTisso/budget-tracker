@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { POTS, potById } from '../data.js';
 import { IcClose } from '../icons.jsx';
 import { fmt, pctOf, statusOf } from '../utils.js';
 
-export default function AddModal({ open, onClose, state, settings, onSubmit, defaultPot }) {
+export default function AddModal({ open, onClose, state, settings, onSubmit, defaultPot, pots }) {
   const [potId, setPotId] = useState(defaultPot || 'pocket');
   const [amount, setAmount] = useState('');
   const [desc, setDesc] = useState('');
@@ -28,6 +27,7 @@ export default function AddModal({ open, onClose, state, settings, onSubmit, def
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const amt = parseInt(amount || '0', 10);
   const pot = potById[potId];
   const currentSpent = state[potId] || 0;
@@ -83,7 +83,7 @@ export default function AddModal({ open, onClose, state, settings, onSubmit, def
                 fontWeight: 600, marginBottom: 6,
               }}>Pot</label>
               <div className="pot-select-grid">
-                {POTS.map(p => {
+                {pots.map(p => {
                   const left = p.limit - (state[p.id] || 0);
                   return (
                     <button key={p.id} className={`pot-opt ${p.id === potId ? 'on' : ''}`} onClick={() => setPotId(p.id)}>

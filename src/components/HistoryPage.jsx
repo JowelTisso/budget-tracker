@@ -1,4 +1,3 @@
-import { potById } from '../data.js';
 import { POT_ICONS } from '../icons.jsx';
 import { fmt } from '../utils.js';
 import Hero from './Hero.jsx';
@@ -9,13 +8,16 @@ function groupByDay(txns) {
   return Object.entries(map).sort((a, b) => b[0] - a[0]);
 }
 
-export default function HistoryPage({ state, txns, setSelectedPot, setTab }) {
+export default function HistoryPage({ state, txns, pots, salary, setSelectedPot, setTab }) {
+  const potById = Object.fromEntries(pots.map(p => [p.id, p]));
+  const monthYear = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+  const monthShort = new Date().toLocaleString('default', { month: 'short' });
   const sorted = [...txns].sort((a, b) => b.day - a.day || b.time.localeCompare(a.time));
   const groups = groupByDay(sorted);
 
   return (
     <>
-      <Hero state={state} />
+      <Hero state={state} pots={pots} salary={salary} />
       <div className="grid-title"><h2>All transactions · {txns.length}</h2></div>
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--hair)',
@@ -26,7 +28,7 @@ export default function HistoryPage({ state, txns, setSelectedPot, setTab }) {
           return (
             <div className="feed-group" key={day}>
               <div className="hdr" style={{ padding: '12px 0 6px' }}>
-                <span>Apr {day}, 2026</span>
+                <span>{monthShort} {day}, {new Date().getFullYear()}</span>
                 <span className="sum">₹{fmt(sum)}</span>
               </div>
               {items.map(t => {

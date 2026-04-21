@@ -1,4 +1,3 @@
-import { POTS, potById } from '../data.js';
 import { POT_ICONS, IcClose, IcAlert, IcWarning } from '../icons.jsx';
 import { fmt, pctOf, statusOf } from '../utils.js';
 
@@ -8,7 +7,10 @@ function groupByDay(txns) {
   return Object.entries(map).sort((a, b) => b[0] - a[0]);
 }
 
-function PotDetail({ potId, state, txns, onClose }) {
+const MONTH_SHORT = new Date().toLocaleString('default', { month: 'short' });
+
+function PotDetail({ potId, state, txns, onClose, pots }) {
+  const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const pot = potById[potId];
   const I = POT_ICONS[potId];
   const spent = state[potId] || 0;
@@ -95,7 +97,7 @@ function PotDetail({ potId, state, txns, onClose }) {
           return (
             <div className="feed-group" key={day}>
               <div className="hdr">
-                <span>Apr {day}</span>
+                <span>{MONTH_SHORT} {day}</span>
                 <span className="sum">₹{fmt(sum)}</span>
               </div>
               {items.map(t => (
@@ -118,7 +120,8 @@ function PotDetail({ potId, state, txns, onClose }) {
   );
 }
 
-function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot }) {
+function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots }) {
+  const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const sorted = [...txns].sort((a, b) => b.day - a.day || b.time.localeCompare(a.time));
   const groups = groupByDay(sorted);
 
@@ -134,7 +137,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot }) {
 
       {panelTab === 'alerts' ? (
         <div>
-          {POTS.filter(p => pctOf(state[p.id] || 0, p.limit) >= 80).map(p => {
+          {pots.filter(p => pctOf(state[p.id] || 0, p.limit) >= 80).map(p => {
             const spent = state[p.id] || 0;
             const pct = pctOf(spent, p.limit);
             const rem = p.limit - spent;
@@ -152,7 +155,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot }) {
               </div>
             );
           })}
-          {POTS.filter(p => pctOf(state[p.id] || 0, p.limit) >= 80).length === 0 && (
+          {pots.filter(p => pctOf(state[p.id] || 0, p.limit) >= 80).length === 0 && (
             <div style={{ padding: 30, textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>
               All pots under threshold
             </div>
@@ -163,7 +166,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot }) {
           const sum = items.reduce((a, b) => a + b.amt, 0);
           return (
             <div className="feed-group" key={day}>
-              <div className="hdr"><span>Apr {day}</span><span className="sum">₹{fmt(sum)}</span></div>
+              <div className="hdr"><span>{MONTH_SHORT} {day}</span><span className="sum">₹{fmt(sum)}</span></div>
               {items.map(t => {
                 const pot = potById[t.pot];
                 const I = POT_ICONS[t.pot];
@@ -188,13 +191,14 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot }) {
   );
 }
 
-export default function Panel({ selectedPot, setSelectedPot, state, txns, panelTab, setPanelTab }) {
+export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, panelTab, setPanelTab }) {
   if (selectedPot) {
     return (
       <PotDetail
         potId={selectedPot}
         state={state}
         txns={txns}
+        pots={pots}
         onClose={() => setSelectedPot(null)}
       />
     );
@@ -203,6 +207,7 @@ export default function Panel({ selectedPot, setSelectedPot, state, txns, panelT
     <ActivityFeed
       state={state}
       txns={txns}
+      pots={pots}
       panelTab={panelTab}
       setPanelTab={setPanelTab}
       setSelectedPot={setSelectedPot}
