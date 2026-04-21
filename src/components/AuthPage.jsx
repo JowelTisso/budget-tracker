@@ -20,30 +20,19 @@ export default function AuthPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center',
-      justifyContent: 'center', background: 'var(--bg)',
-    }}>
-      <div style={{
-        width: 360, background: 'var(--surface)', border: '1px solid var(--hair)',
-        borderRadius: 16, padding: 32,
-      }}>
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: 9,
-              background: 'var(--indigo)', display: 'flex',
-              alignItems: 'center', justifyContent: 'center',
-              color: '#fff', fontWeight: 700, fontSize: 14,
-            }}>P</div>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>Pots</span>
+    <div className="min-h-screen flex items-center justify-center bg-bg">
+      <div className="w-90 bg-surface border border-hair rounded-3xl p-8">
+        <div className="mb-6">
+          <div className="flex items-center gap-2.5 mb-1">
+            <div className="w-8 h-8 rounded-lg bg-indigo flex items-center justify-center text-white font-bold text-sm">P</div>
+            <span className="font-bold text-base">Pots</span>
           </div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
+          <h2 className="m-0 text-3xl font-bold">
             {mode === 'login' ? 'Sign in' : 'Create account'}
           </h2>
         </div>
 
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="field">
             <label>Email</label>
             <input
@@ -70,26 +59,25 @@ export default function AuthPage() {
           </div>
 
           {error && (
-            <div style={{ fontSize: 12, color: 'var(--danger)', padding: '8px 0' }}>
+            <div className="text-sm text-danger py-2">
               {error}
             </div>
           )}
 
           <button
-            className="btn primary"
+            className="btn primary justify-center mt-1"
             type="submit"
             disabled={loading}
-            style={{ marginTop: 4, justifyContent: 'center' }}
           >
             {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
-        <div style={{ marginTop: 16, textAlign: 'center', fontSize: 12, color: 'var(--muted)' }}>
+        <div className="mt-4 text-center text-sm text-muted">
           {mode === 'login' ? (
-            <>No account? <button className="btn ghost" style={{ padding: '0 4px', fontSize: 12 }} onClick={() => setMode('signup')}>Sign up</button></>
+            <>No account? <button className="btn ghost px-1 text-sm" onClick={() => setMode('signup')}>Sign up</button></>
           ) : (
-            <>Have an account? <button className="btn ghost" style={{ padding: '0 4px', fontSize: 12 }} onClick={() => setMode('login')}>Sign in</button></>
+            <>Have an account? <button className="btn ghost px-1 text-sm" onClick={() => setMode('login')}>Sign in</button></>
           )}
         </div>
       </div>

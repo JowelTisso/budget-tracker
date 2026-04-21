@@ -34,7 +34,7 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
     <aside className="panel">
       <div className="panel-hdr">
         <h3>Pot detail</h3>
-        <button className="btn ghost" style={{ padding: '4px 8px', fontSize: 11 }} onClick={onClose}>
+        <button className="btn ghost text-xs px-2 py-1" onClick={onClose}>
           <IcClose size={12} sw={2} /> Close
         </button>
       </div>
@@ -43,7 +43,7 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
         <div className="ico" style={{ background: pot.color + '22', color: pot.color }}>
           <I size={22} sw={1.7} />
         </div>
-        <div style={{ flex: 1 }}>
+        <div className="flex-1">
           <div className="name">{pot.name}</div>
           <div className="desc">{pot.desc}</div>
         </div>
@@ -89,19 +89,18 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
         </div>
       )}
 
-      <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--hair)' }}>
+      <div className="mt-3 pt-3 border-t border-hair">
         {confirmRemove ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 12, color: 'var(--muted)', flex: 1 }}>Remove this pot?</span>
-            <button className="btn" style={{ fontSize: 11 }} onClick={() => setConfirmRemove(false)}>Cancel</button>
-            <button className="btn" style={{ color: 'var(--danger)', fontSize: 11 }} onClick={() => onRemovePot(potId)}>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted flex-1">Remove this pot?</span>
+            <button className="btn text-xs" onClick={() => setConfirmRemove(false)}>Cancel</button>
+            <button className="btn text-xs text-danger" onClick={() => onRemovePot(potId)}>
               Remove
             </button>
           </div>
         ) : (
           <button
-            className="btn"
-            style={{ color: 'var(--danger)', fontSize: 11 }}
+            className="btn text-xs text-danger"
             onClick={() => setConfirmRemove(true)}
           >
             <IcTrash size={12} sw={2} stroke="var(--danger)" /> Remove pot
@@ -109,9 +108,9 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
         )}
       </div>
 
-      <div style={{ marginTop: 8 }}>
+      <div className="mt-2">
         {potTxns.length === 0 ? (
-          <div style={{ padding: 30, textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>
+          <div className="py-7.5 px-7.5 text-center text-muted text-sm">
             No transactions yet
           </div>
         ) : groups.map(([day, items]) => {
@@ -166,11 +165,11 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
             const st = statusOf(pct, 80);
             const I = getPotIcon(p.id);
             return (
-              <div key={p.id} className={`alert-inline ${st}`} style={{ marginBottom: 8 }}>
+              <div key={p.id} className={`alert-inline ${st} mb-2`}>
                 <div style={{ color: p.color }}><I size={14} sw={1.7} /></div>
-                <div style={{ flex: 1 }}>
+                <div className="flex-1">
                   <b>{p.name}</b> — {pct}% used
-                  <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 2 }}>
+                  <div className="text-[10.5px] opacity-70 mt-0.5">
                     ₹{fmt(spent)} of ₹{fmt(p.limit)} · {rem >= 0 ? `₹${fmt(rem)} left` : `₹${fmt(-rem)} over`}
                   </div>
                 </div>
@@ -178,7 +177,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
             );
           })}
           {pots.filter(p => pctOf(state[p.id] || 0, p.limit) >= 80).length === 0 && (
-            <div style={{ padding: 30, textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>
+            <div className="py-7.5 px-7.5 text-center text-muted text-sm">
               All pots under threshold
             </div>
           )}
@@ -193,7 +192,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
                 const pot = potById[t.pot];
                 const I = getPotIcon(t.pot);
                 return (
-                  <div className="feed-row" key={t.id} onClick={() => setSelectedPot(t.pot)} style={{ cursor: 'pointer' }}>
+                  <div className="feed-row cursor-pointer" key={t.id} onClick={() => setSelectedPot(t.pot)}>
                     <div className="ico" style={{ background: pot.color + '20', color: pot.color }}>
                       <I size={14} sw={1.6} />
                     </div>

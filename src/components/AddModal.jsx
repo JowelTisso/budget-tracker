@@ -77,11 +77,7 @@ export default function AddModal({ open, onClose, state, settings, onSubmit, def
               </div>
             </div>
             <div>
-              <label style={{
-                display: 'block', fontSize: 10, color: 'var(--muted)',
-                letterSpacing: '0.08em', textTransform: 'uppercase',
-                fontWeight: 600, marginBottom: 6,
-              }}>Pot</label>
+              <label className="block text-xs text-muted uppercase font-semibold mb-1.5" style={{ letterSpacing: '0.08em' }}>Pot</label>
               <div className="pot-select-grid">
                 {pots.map(p => {
                   const left = p.limit - (state[p.id] || 0);

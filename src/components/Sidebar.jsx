@@ -46,7 +46,7 @@ export default function Sidebar({ tab, setTab, selectedPot, setSelectedPot, stat
 
       <div className="user-card">
         <div className="avatar">JM</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="flex-1 min-w-0">
           <div className="name">{settings.name}</div>
           <div className="sub mono">₹{fmt(settings.salary)}/mo</div>
         </div>

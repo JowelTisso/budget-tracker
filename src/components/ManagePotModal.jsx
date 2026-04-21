@@ -60,7 +60,7 @@ export default function ManagePotModal({ open, onClose, onSubmit }) {
           <div className="field">
             <label>
               Description{' '}
-              <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span>
+              <span className="text-muted font-normal">(optional)</span>
             </label>
             <input
               className="input"
@@ -83,14 +83,15 @@ export default function ManagePotModal({ open, onClose, onSubmit }) {
           </div>
           <div className="field">
             <label>Color</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
+            <div className="flex gap-2 flex-wrap mt-0.5">
               {COLORS.map(c => (
                 <button
                   key={c}
                   onClick={() => setColor(c)}
+                  className="w-7 h-7 rounded-full cursor-pointer"
                   style={{
-                    width: 28, height: 28, borderRadius: '50%', background: c,
-                    border: 'none', cursor: 'pointer',
+                    background: c,
+                    border: 'none',
                     outline: color === c ? '2px solid var(--fg)' : '2px solid transparent',
                     outlineOffset: 2,
                   }}

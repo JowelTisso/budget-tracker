@@ -6,7 +6,8 @@
       "Read(//tmp/**)",
       "Read(//c/tmp/**)",
       "Bash(npm install *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(npm uninstall *)"
     ]
   }
 }

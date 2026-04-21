@@ -19,15 +19,12 @@ export default function HistoryPage({ state, txns, pots, salary, setSelectedPot,
     <>
       <Hero state={state} pots={pots} salary={salary} />
       <div className="grid-title"><h2>All transactions · {txns.length}</h2></div>
-      <div style={{
-        background: 'var(--surface)', border: '1px solid var(--hair)',
-        borderRadius: 14, padding: '4px 16px',
-      }}>
+      <div className="bg-surface border border-hair rounded-2xl px-4">
         {groups.map(([day, items]) => {
           const sum = items.reduce((a, b) => a + b.amt, 0);
           return (
             <div className="feed-group" key={day}>
-              <div className="hdr" style={{ padding: '12px 0 6px' }}>
+              <div className="hdr py-3 px-0">
                 <span>{monthShort} {day}, {new Date().getFullYear()}</span>
                 <span className="sum">₹{fmt(sum)}</span>
               </div>
@@ -36,9 +33,8 @@ export default function HistoryPage({ state, txns, pots, salary, setSelectedPot,
                 const I = getPotIcon(t.pot);
                 return (
                   <div
-                    className="feed-row" key={t.id}
+                    className="feed-row cursor-pointer" key={t.id}
                     onClick={() => { setSelectedPot(t.pot); setTab('dashboard'); }}
-                    style={{ cursor: 'pointer' }}
                   >
                     <div className="ico" style={{ background: pot.color + '20', color: pot.color }}>
                       <I size={14} sw={1.6} />

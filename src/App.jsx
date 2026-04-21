@@ -162,7 +162,7 @@ export default function App() {
               {tab === 'dashboard' && (
                 <button className="btn primary" onClick={() => openModal()}>
                   <IcPlus size={14} sw={2} stroke="#fff" /> Add expense
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 10, opacity: 0.7, marginLeft: 4 }}>N</span>
+                  <span className="font-mono text-xs opacity-70 ml-1">N</span>
                 </button>
               )}
             </div>
@@ -171,9 +171,9 @@ export default function App() {
           {tab === 'dashboard' && (
             <>
               <Hero state={state} pots={pots} salary={settings.salary} />
-              <div className="grid-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div className="grid-title">
                 <h2>Pots · {pots.length}</h2>
-                <button className="btn" style={{ fontSize: 12 }} onClick={() => setPotModal(true)}>
+                <button className="btn text-sm" onClick={() => setPotModal(true)}>
                   <IcPlus size={13} sw={2} /> New pot
                 </button>
               </div>
