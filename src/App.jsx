@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { POTS, SETTINGS_DEFAULT } from './data.js';
-import { IcPlus } from './icons.jsx';
+import { IcPlus, IcMenu } from './icons.jsx';
 import { fmt, pctOf, statusOf } from './utils.js';
 import { useAuth } from './context/AuthContext.jsx';
 import {
@@ -35,6 +35,7 @@ export default function App() {
   const [potModal, setPotModal] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [dbLoading, setDbLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -146,11 +147,15 @@ export default function App() {
           tab={tab} setTab={setTab}
           selectedPot={selectedPot} setSelectedPot={setSelectedPot}
           state={state} settings={settings} pots={pots}
+          isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)}
         />
 
         <main className="main">
           <div className="topbar">
             <div>
+              <button className="btn ghost topbar-hamburger" onClick={() => setSidebarOpen(true)}>
+                <IcMenu size={18} sw={2} />
+              </button>
               <div className="crumbs">Budget tracker</div>
               <h1>
                 {tab === 'dashboard' && 'Dashboard'}
@@ -213,6 +218,12 @@ export default function App() {
           state={state} txns={txns} pots={pots}
           panelTab={panelTab} setPanelTab={setPanelTab}
           onRemovePot={removePot}
+          className={selectedPot ? 'mobile-open' : ''}
+        />
+
+        <div
+          className={`sidebar-backdrop${sidebarOpen ? ' open' : ''}`}
+          onClick={() => setSidebarOpen(false)}
         />
       </div>
 

@@ -40,3 +40,4 @@ export const IcCalendar    = (p) => <Icon {...p}><rect x="3" y="5" width="16" he
 export const IcChevronDown = (p) => <Icon {...p}><path d="M5 8l6 6 6-6"/></Icon>;
 export const IcMoon        = (p) => <Icon {...p}><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></Icon>;
 export const IcTrash       = (p) => <Icon {...p}><path d="M3 6h16M8 6V4a1 1 0 011-1h4a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></Icon>;
+export const IcMenu        = (p) => <Icon {...p}><path d="M3 6h16M3 11h16M3 16h16"/></Icon>;

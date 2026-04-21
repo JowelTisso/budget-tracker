@@ -89,6 +89,98 @@ textarea {
       var(--bg);
   }
 
+  .topbar-hamburger {
+    display: none;
+  }
+
+  @media (max-width: 1440px) {
+    .app {
+      grid-template-columns: 1fr 320px;
+    }
+    .side {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .app {
+      grid-template-columns: 1fr;
+    }
+
+    .topbar-hamburger {
+      display: inline-flex;
+    }
+
+    /* Sidebar: fixed drawer */
+    .side {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100dvh;
+      width: 280px;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 200;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--hair);
+      padding: 12px 10px;
+      gap: 4px;
+      background: rgba(10, 10, 12, 0.95);
+      backdrop-filter: blur(12px);
+    }
+
+    .side.open {
+      transform: translateX(0);
+      box-shadow: 4px 0 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 12px 0;
+    }
+
+    .side-close {
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    /* Backdrop */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 199;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Panel: hidden by default, full overlay when mobile-open */
+    .panel {
+      display: none;
+    }
+
+    .panel.mobile-open {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      width: 100%;
+      height: 100dvh;
+      flex-direction: column;
+      border-left: none;
+    }
+  }
+
   [data-theme="light"] .app {
     background:
       radial-gradient(900px 500px at 10% -10%, #ebebf5 0%, transparent 60%),
@@ -108,7 +200,7 @@ textarea {
   }
 
   [data-theme="light"] .side {
-    background: rgba(244, 244, 246, 0.8);
+    background: rgba(244, 244, 246, 0.95);
   }
 
   .brand {
@@ -283,6 +375,18 @@ textarea {
     scrollbar-color: var(--hair-2) transparent;
   }
 
+  @media (max-width: 768px) {
+    .main {
+      padding: 16px 16px 60px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .main {
+      padding: 12px 12px 50px;
+    }
+  }
+
   .main::-webkit-scrollbar {
     width: 8px;
   }
@@ -297,12 +401,36 @@ textarea {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .topbar h1 {
     font-size: 20px;
     font-weight: 600;
     letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 768px) {
+    .topbar h1 {
+      font-size: 18px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .topbar {
+      margin-bottom: 16px;
+    }
+    .topbar h1 {
+      font-size: 16px;
+    }
+  }
+
+  .topbar > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .topbar .crumbs {
@@ -332,6 +460,15 @@ textarea {
     background: var(--surface);
     color: var(--fg);
     transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      gap: 4px;
+    }
   }
 
   .btn:hover {
@@ -367,6 +504,13 @@ textarea {
     font-size: 12px;
   }
 
+  @media (max-width: 768px) {
+    .search {
+      width: 100%;
+      max-width: 240px;
+    }
+  }
+
   .search input {
     background: none;
     border: 0;
@@ -398,6 +542,22 @@ textarea {
     align-items: end;
   }
 
+  @media (max-width: 1024px) {
+    .hero {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 18px 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+  }
+
   .hero .col .l {
     font-size: 10px;
     font-weight: 600;
@@ -415,6 +575,15 @@ textarea {
 
   .hero .col .v.small {
     font-size: 22px;
+  }
+
+  @media (max-width: 768px) {
+    .hero .col .v {
+      font-size: 24px;
+    }
+    .hero .col .v.small {
+      font-size: 16px;
+    }
   }
 
   .hero .col .v.safe {
@@ -522,6 +691,25 @@ textarea {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 12px;
+  }
+
+  @media (max-width: 1440px) {
+    .pot-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .pot-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .pot-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
   }
 
   .card {
@@ -751,6 +939,14 @@ textarea {
     margin-bottom: 12px;
   }
 
+  @media (max-width: 768px) {
+    .detail-ring {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+  }
+
   .detail-ring .ring-svg {
     position: relative;
     flex-shrink: 0;
@@ -952,6 +1148,32 @@ textarea {
     pointer-events: none;
     transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
     overflow: hidden;
+    max-height: 90vh;
+  }
+
+  @media (max-width: 768px) {
+    .modal {
+      width: 95vw;
+      max-width: 95vw;
+      border-radius: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .modal {
+      left: 0;
+      top: auto;
+      bottom: 0;
+      transform: translateY(100%) scale(1);
+      width: 100%;
+      max-width: 100%;
+      border-radius: 16px 16px 0 0;
+      max-height: 85vh;
+    }
+
+    .modal.show {
+      transform: translateY(0) scale(1);
+    }
   }
 
   .modal.show {
@@ -992,6 +1214,13 @@ textarea {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
     gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .modal-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
   }
 
   .field {
@@ -1201,6 +1430,14 @@ textarea {
     z-index: 200;
   }
 
+  @media (max-width: 480px) {
+    .toast-stack {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+    }
+  }
+
   .toast {
     min-width: 280px;
     background: rgba(22, 22, 28, 0.95);
@@ -1214,6 +1451,13 @@ textarea {
     line-height: 1.35;
     box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.7);
     animation: toastIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  @media (max-width: 480px) {
+    .toast {
+      min-width: unset;
+      width: 100%;
+    }
   }
 
   .toast.warn {

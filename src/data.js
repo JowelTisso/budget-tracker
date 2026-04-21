@@ -51,5 +51,5 @@ export const SETTINGS_DEFAULT = {
   alertThreshold: 80,
   hardBlock: false,
   notifications: true,
-  theme: 'dark',
+  theme: 'light',
 };

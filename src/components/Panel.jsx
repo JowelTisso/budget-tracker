@@ -10,7 +10,7 @@ function groupByDay(txns) {
 
 const MONTH_SHORT = new Date().toLocaleString('default', { month: 'short' });
 
-function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
+function PotDetail({ potId, state, txns, onClose, pots, onRemovePot, className }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const pot = potById[potId];
@@ -31,7 +31,7 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
   const ringColor = st === 'over' ? 'var(--danger)' : st === 'warn' ? 'var(--warn)' : pot.color;
 
   return (
-    <aside className="panel">
+    <aside className={`panel${className ? ' ' + className : ''}`}>
       <div className="panel-hdr">
         <h3>Pot detail</h3>
         <button className="btn ghost text-xs px-2 py-1" onClick={onClose}>
@@ -141,13 +141,13 @@ function PotDetail({ potId, state, txns, onClose, pots, onRemovePot }) {
   );
 }
 
-function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots }) {
+function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots, className }) {
   const potById = Object.fromEntries(pots.map(p => [p.id, p]));
   const sorted = [...txns].sort((a, b) => b.day - a.day || b.time.localeCompare(a.time));
   const groups = groupByDay(sorted);
 
   return (
-    <aside className="panel">
+    <aside className={`panel${className ? ' ' + className : ''}`}>
       <div className="panel-hdr">
         <h3>Activity</h3>
         <div className="tabs">
@@ -212,7 +212,7 @@ function ActivityFeed({ state, txns, panelTab, setPanelTab, setSelectedPot, pots
   );
 }
 
-export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, panelTab, setPanelTab, onRemovePot }) {
+export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, panelTab, setPanelTab, onRemovePot, className }) {
   if (selectedPot) {
     return (
       <PotDetail
@@ -222,6 +222,7 @@ export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, 
         pots={pots}
         onClose={() => setSelectedPot(null)}
         onRemovePot={onRemovePot}
+        className={className}
       />
     );
   }
@@ -233,6 +234,7 @@ export default function Panel({ selectedPot, setSelectedPot, state, txns, pots, 
       panelTab={panelTab}
       setPanelTab={setPanelTab}
       setSelectedPot={setSelectedPot}
+      className={className}
     />
   );
 }
