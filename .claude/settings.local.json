@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp \"C:\\\\Users\\\\jowel\\\\.claude\\\\projects\\\\C--Users-jowel-Documents-PERSONAL-PROJECT-React-Budget-tracker\\\\1727b930-8d1e-4a22-94be-3de520798bb7\\\\tool-results\\\\webfetch-1776706116930-r9fzx3.bin\" /tmp/design.gz)",
+      "Bash(gunzip -f /tmp/design.gz)",
+      "Read(//tmp/**)",
+      "Read(//c/tmp/**)",
+      "Bash(npm install *)",
+      "Bash(npm run *)"
+    ]
+  }
+}
